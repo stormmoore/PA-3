@@ -50,8 +50,7 @@ app.post("/api/sensor", (req, res) => {
         humidity,
         light_level
     ];
-
-    //sensor data endpoint
+//sensor data endpoint
     db.query(sql, values, (err, result) => {
 
         if (err) {
