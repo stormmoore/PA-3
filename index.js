@@ -4,6 +4,8 @@ import express from "express";
 import mysql from "mysql2";
 import { sendTextMessage } from "./app.js";
 
+const TEMPERATURE_LIMIT = 23;
+
 const app = express();
 
 app.use(express.json());
@@ -94,6 +96,37 @@ app.post("/api/send-sms", async (req, res) => {
             message: "SMS submission failed."
         });
     }
+});
+
+
+// Temperature notification endpoint
+app.post("/sensor-data", async (req, res) => {
+
+    const temperature = req.body.temperature;
+
+    if (
+        typeof temperature !== "number" ||
+        !Number.isFinite(temperature)
+    ) {
+        return res.status(400).json({
+            error: "Invalid temperature"
+        });
+    }
+
+    console.log("Temperature:", temperature);
+
+    if (temperature > TEMPERATURE_LIMIT) {
+        try {
+            await sendTextMessage();
+        } catch (error) {
+            console.error("SMS error:", error.message);
+        }
+    }
+
+    res.json({
+        success: true,
+        temperature: temperature
+    });
 });
 
 
