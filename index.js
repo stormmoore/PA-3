@@ -5,6 +5,10 @@ import mysql from "mysql2";
 import { sendTextMessage } from "./app.js";
 
 const TEMPERATURE_LIMIT = 23;
+const ALERT_COOLDOWN = 5 * 60 * 1000;
+
+let lastAlertTime = 0;
+let alertInProgress = false;
 
 const app = express();
 
@@ -52,7 +56,8 @@ app.post("/api/sensor", (req, res) => {
         humidity,
         light_level
     ];
-//sensor data endpoint
+
+    //sensor data endpoint
     db.query(sql, values, (err, result) => {
 
         if (err) {
@@ -65,12 +70,47 @@ app.post("/api/sensor", (req, res) => {
 
         console.log("Sensor data inserted successfully.");
 
+        // Check temperature and send SMS if necessary
+        checkTemperatureAlert(temperature_c);
+
         res.json({
             message: "Sensor data received and inserted",
             id: result.insertId
         });
     });
 });
+
+async function checkTemperatureAlert(temperature) {
+
+    const now = Date.now();
+
+    if (
+        temperature > TEMPERATURE_LIMIT &&
+        !alertInProgress &&
+        now - lastAlertTime >= ALERT_COOLDOWN
+    ) {
+
+        alertInProgress = true;
+
+        try {
+
+            await sendTextMessage();
+
+            lastAlertTime = Date.now();
+
+            console.log("Temperature alert SMS submitted.");
+
+        } catch (error) {
+
+            console.error("SMS error:", error.message);
+
+        } finally {
+
+            alertInProgress = false;
+
+        }
+    }
+}
 
 //text message endpoint
 app.post("/api/send-sms", async (req, res) => {
@@ -115,13 +155,7 @@ app.post("/sensor-data", async (req, res) => {
 
     console.log("Temperature:", temperature);
 
-    if (temperature > TEMPERATURE_LIMIT) {
-        try {
-            await sendTextMessage();
-        } catch (error) {
-            console.error("SMS error:", error.message);
-        }
-    }
+    await checkTemperatureAlert(temperature);
 
     res.json({
         success: true,
