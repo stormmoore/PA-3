@@ -1,5 +1,8 @@
-const express = require("express");
-const mysql = require("mysql2");
+import "dotenv/config";
+
+import express from "express";
+import mysql from "mysql2";
+import { sendTextMessage } from "./app.js";
 
 const app = express();
 
@@ -48,6 +51,7 @@ app.post("/api/sensor", (req, res) => {
         light_level
     ];
 
+    //sensor data endpoint
     db.query(sql, values, (err, result) => {
 
         if (err) {
@@ -66,6 +70,33 @@ app.post("/api/sensor", (req, res) => {
         });
     });
 });
+
+//text message endpoint
+app.post("/api/send-sms", async (req, res) => {
+
+    try {
+
+        const message = req.body.message || "sms_internal_alerts";
+
+        const messageSid = await sendTextMessage(message);
+
+        res.json({
+            success: true,
+            message: "SMS submitted successfully.",
+            sid: messageSid
+        });
+
+    } catch (error) {
+
+        console.error("SMS error:", error.message);
+
+        res.status(500).json({
+            success: false,
+            message: "SMS submission failed."
+        });
+    }
+});
+
 
 app.listen(3000, () => {
     console.log("Server running on port 3000");
