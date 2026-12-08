@@ -13,6 +13,7 @@ let alertInProgress = false;
 const app = express();
 
 app.use(express.json());
+app.use(express.static("public"));
 
 const db = mysql.createPool({
     host: "arduino-sensor-data.cdki4ei6mh95.us-west-2.rds.amazonaws.com",
@@ -160,6 +161,31 @@ app.post("/sensor-data", async (req, res) => {
     res.json({
         success: true,
         temperature: temperature
+    });
+});
+
+
+// Get sensor readings for the chart.js
+app.get("/api/readings", (req, res) => {
+
+    const sql = `
+        SELECT id, temperature_c, light_level
+        FROM sensor_readings
+        WHERE id BETWEEN 1 AND 5075
+        ORDER BY id ASC
+    `;
+
+    db.query(sql, (err, results) => {
+
+        if (err) {
+            console.error("Error retrieving sensor data:", err);
+
+            return res.status(500).json({
+                message: "Failed to retrieve sensor data"
+            });
+        }
+
+        res.json(results);
     });
 });
 
