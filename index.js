@@ -169,7 +169,7 @@ app.post("/sensor-data", async (req, res) => {
 app.get("/api/readings", (req, res) => {
 
     const sql = `
-        SELECT id, temperature_c, light_level
+        SELECT id, temperature_c, temperature_f, light_level
         FROM sensor_readings
         WHERE id BETWEEN 1 AND 5075
         ORDER BY id ASC

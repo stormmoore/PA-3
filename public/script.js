@@ -1,6 +1,8 @@
 //buttons access chart and data
 let temperatureChart;
 let sensorGroups;
+//switches temperatures displayed
+let currentUnit = "celsius";
 
 // Retrieve sensor readings from MySQL
 async function getSensorData() {
@@ -302,15 +304,75 @@ function changeChart(section) {
         reading => reading.id
     );
 
-    temperatureChart.data.datasets[0].data = selectedGroup.map(
-        reading => Number(reading.temperature_c)
-    );
+temperatureChart.data.datasets[0].data = selectedGroup.map(
+    reading => {
 
+        if (currentUnit === "fahrenheit") {
+            return Number(reading.temperature_f);
+        }
+
+        return Number(reading.temperature_c);
+
+    }
+);
     // Refresh the chart
     temperatureChart.update();
 
 }
 
+
+// Change between Celsius and Fahrenheit
+function changeTemperatureUnit(unit) {
+
+    currentUnit = unit;
+
+    // Update the Y-axis title
+    if (unit === "fahrenheit") {
+
+        temperatureChart.options.scales.y.title.text =
+            "Temperature (°F)";
+
+    } else {
+
+        temperatureChart.options.scales.y.title.text =
+            "Temperature (°C)";
+
+    }
+
+    // Get the currently displayed section
+    const currentLabel =
+        temperatureChart.data.datasets[0].label;
+
+    const sectionNames = {
+        "Alien Lab (People)": "alienWithPeople",
+        "Apple Lab (People)": "appleWithPeople",
+        "Apple Lab (No People)": "appleWithoutPeople",
+        "Alien Lab (No People)": "alienWithoutPeople",
+        "Lobby (Busiest)": "lobby",
+        "Home (Neutral)": "home"
+    };
+
+    const section = sectionNames[currentLabel];
+
+    // Retrieve the selected section's readings
+    const selectedGroup = sensorGroups[section];
+
+    // Update the temperature values
+    temperatureChart.data.datasets[0].data =
+        selectedGroup.map(reading => {
+
+            if (unit === "fahrenheit") {
+                return Number(reading.temperature_f);
+            }
+
+            return Number(reading.temperature_c);
+
+        });
+
+    // Refresh the chart
+    temperatureChart.update();
+
+}
 
 //makes the charts on the website
 createCharts();
