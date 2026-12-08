@@ -18,8 +18,39 @@
 
     <h1>Sensor Data Dashboard</h1>
 
-    <h2>Temperature Readings Over Time</h2>
-    <canvas id="temperatureChart"></canvas>
+
+<h2>Temperature Readings Over Time</h2>
+
+<div class="chart-buttons">
+
+    <button onclick="changeChart('alienWithPeople')">
+        Alien Lab (People)
+    </button>
+
+    <button onclick="changeChart('appleWithPeople')">
+        Apple Lab (People)
+    </button>
+
+    <button onclick="changeChart('appleWithoutPeople')">
+        Apple Lab (No People)
+    </button>
+
+    <button onclick="changeChart('alienWithoutPeople')">
+        Alien Lab (No People)
+    </button>
+
+    <button onclick="changeChart('lobby')">
+        Lobby (Busiest)
+    </button>
+
+    <button onclick="changeChart('home')">
+        Home (Neutral)
+    </button>
+
+</div>
+
+<canvas id="temperatureChart"></canvas>
+
 
     <h2>Average Temperature by Location</h2>
     <canvas id="averageTemperatureChart"></canvas>

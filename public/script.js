@@ -1,3 +1,6 @@
+//buttons access chart and data
+let temperatureChart;
+let sensorGroups;
 
 // Retrieve sensor readings from MySQL
 async function getSensorData() {
@@ -81,108 +84,69 @@ async function createCharts() {
             "Lobby (Busiest)",
             "Home (Neutral)"
         ];
+//dynamic line chart
+sensorGroups = groups;
 
-        //temp chart celsius
-        const temperatureChart = new Chart(
-            document.getElementById("temperatureChart"),
-            {
-                type: "line",
+// Create the chart with the first section
+temperatureChart = new Chart(
+    document.getElementById("temperatureChart"),
+    {
+        type: "line",
 
-                data: {
+        data: {
 
-                    datasets: [
+            labels: groups.alienWithPeople.map(
+                reading => reading.id
+            ),
 
-                        {
-                            label: "Alien Lab (People)",
-                            data: groups.alienWithPeople.map(reading => ({
-                                x: reading.id,
-                                y: Number(reading.temperature_c)
-                            })),
-                            borderColor: "red",
-                            pointRadius: 0
-                        },
+            datasets: [{
+                label: "Alien Lab (People)",
 
-                        {
-                            label: "Apple Lab (People)",
-                            data: groups.appleWithPeople.map(reading => ({
-                                x: reading.id,
-                                y: Number(reading.temperature_c)
-                            })),
-                            borderColor: "blue",
-                            pointRadius: 0
-                        },
+                data: groups.alienWithPeople.map(
+                    reading => Number(reading.temperature_c)
+                ),
 
-                        {
-                            label: "Apple Lab (No People)",
-                            data: groups.appleWithoutPeople.map(reading => ({
-                                x: reading.id,
-                                y: Number(reading.temperature_c)
-                            })),
-                            borderColor: "green",
-                            pointRadius: 0
-                        },
+                borderColor: "red",
+                backgroundColor: "red",
+                pointRadius: 0,
+                tension: 0.2
+            }]
 
-                        {
-                            label: "Alien Lab (No People)",
-                            data: groups.alienWithoutPeople.map(reading => ({
-                                x: reading.id,
-                                y: Number(reading.temperature_c)
-                            })),
-                            borderColor: "orange",
-                            pointRadius: 0
-                        },
+        },
 
-                        {
-                            label: "Lobby (Busiest)",
-                            data: groups.lobby.map(reading => ({
-                                x: reading.id,
-                                y: Number(reading.temperature_c)
-                            })),
-                            borderColor: "purple",
-                            pointRadius: 0
-                        },
+        options: {
 
-                        {
-                            label: "Home (Neutral)",
-                            data: groups.home.map(reading => ({
-                                x: reading.id,
-                                y: Number(reading.temperature_c)
-                            })),
-                            borderColor: "black",
-                            pointRadius: 0
-                        }
+            responsive: true,
 
-                    ]
+            plugins: {
+                title: {
+                    display: true,
+                    text: "Alien Lab (People)"
+                }
+            },
 
+            scales: {
+
+                x: {
+                    title: {
+                        display: true,
+                        text: "Reading ID"
+                    }
                 },
 
-                options: {
-
-                    responsive: true,
-
-                    scales: {
-
-                        x: {
-                            type: "linear",
-                            title: {
-                                display: true,
-                                text: "Reading ID"
-                            }
-                        },
-
-                        y: {
-                            title: {
-                                display: true,
-                                text: "Temperature (°C)"
-                            }
-                        }
-
+                y: {
+                    title: {
+                        display: true,
+                        text: "Temperature (°C)"
                     }
-
                 }
 
             }
-        );
+
+        }
+
+    }
+);
 
         //bar chart 1
         new Chart(
@@ -275,6 +239,75 @@ async function createCharts() {
         console.error("Error creating charts:", error);
 
     }
+
+}
+
+
+// Change the displayed line chart
+function changeChart(section) {
+
+    const chartInformation = {
+
+        alienWithPeople: {
+            title: "Alien Lab (People)",
+            color: "red"
+        },
+
+        appleWithPeople: {
+            title: "Apple Lab (People)",
+            color: "blue"
+        },
+
+        appleWithoutPeople: {
+            title: "Apple Lab (No People)",
+            color: "green"
+        },
+
+        alienWithoutPeople: {
+            title: "Alien Lab (No People)",
+            color: "orange"
+        },
+
+        lobby: {
+            title: "Lobby (Busiest)",
+            color: "purple"
+        },
+
+        home: {
+            title: "Home (Neutral)",
+            color: "gray"
+        }
+
+    };
+
+    const selectedGroup = sensorGroups[section];
+    const selectedInformation = chartInformation[section];
+
+    // Update the chart title
+    temperatureChart.options.plugins.title.text =
+        selectedInformation.title;
+
+    // Update the line color
+    temperatureChart.data.datasets[0].label =
+        selectedInformation.title;
+
+    temperatureChart.data.datasets[0].borderColor =
+        selectedInformation.color;
+
+    temperatureChart.data.datasets[0].backgroundColor =
+        selectedInformation.color;
+
+    // Update the chart data
+    temperatureChart.data.labels = selectedGroup.map(
+        reading => reading.id
+    );
+
+    temperatureChart.data.datasets[0].data = selectedGroup.map(
+        reading => Number(reading.temperature_c)
+    );
+
+    // Refresh the chart
+    temperatureChart.update();
 
 }
 
